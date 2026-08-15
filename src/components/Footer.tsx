@@ -1,61 +1,167 @@
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
+import { Mail } from 'lucide-react'
+
+const SOCIAL = [
+  { label: 'Twitter', href: '#' },
+  { label: 'LinkedIn', href: '#' },
+  { label: 'Dribbble', href: '#' },
+  { label: 'GitHub', href: '#' },
+]
+
+// HLS source for the cosmic background video (with graceful fallback to gradient)
+const HLS_SOURCE =
+  'https://stream.mux.com/Aa02T7oM1wH5Mk5EEVDYhbZ1ChcdhRsS2m1NYyx4Ua1g.m3u8'
+
+function HlsBackground({ flipped = false }: { flipped?: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    let hls: import('hls.js').default | null = null
+    let cancelled = false
+
+    async function setup() {
+      // Prefer native HLS (Safari, iOS)
+      if (video!.canPlayType('application/vnd.apple.mpegurl')) {
+        video!.src = HLS_SOURCE
+        try {
+          await video!.play()
+          if (!cancelled) setLoaded(true)
+        } catch {/* fallback to gradient */}
+        return
+      }
+      // hls.js for Chrome/Firefox/Edge
+      try {
+        const { default: Hls } = await import('hls.js')
+        if (cancelled) return
+        if (Hls.isSupported()) {
+          hls = new Hls({ enableWorker: true })
+          hls.loadSource(HLS_SOURCE)
+          hls.attachMedia(video!)
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video!.play().catch(() => {/* autoplay blocked; fallback still shows */})
+            setLoaded(true)
+          })
+          hls.on(Hls.Events.ERROR, (_e, data) => {
+            if (data.fatal) setLoaded(false)
+          })
+        }
+      } catch {
+        setLoaded(false)
+      }
+    }
+
+    setup()
+    return () => {
+      cancelled = true
+      if (hls) hls.destroy()
+    }
+  }, [])
+
+  return (
+    <>
+      {/* Gradient fallback (always present) */}
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, #1a3a5c 0%, #0f2440 40%, #0a0a0a 80%)',
+        }}
+      />
+      <video
+        ref={videoRef}
+        muted
+        playsInline
+        loop
+        autoPlay
+        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+          flipped ? 'scale-y-[-1]' : ''
+        } ${loaded ? 'opacity-60' : 'opacity-0'}`}
+      />
+    </>
+  )
+}
+
 export function Footer() {
   return (
-    <footer className="border-t border-white/5 bg-[#141414] px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
-      <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* 品牌 */}
-          <div>
-            <div className="flex items-center gap-2">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 256 256"
-                fill="currentColor"
-                className="text-white"
+    <footer id="contact" className="relative bg-bg pt-16 md:pt-20 pb-8 md:pb-12 overflow-hidden">
+      {/* Background video with heavy overlay */}
+      <div className="absolute inset-0 overflow-hidden">
+        <HlsBackground flipped />
+        <div aria-hidden className="absolute inset-0 bg-black/60" />
+      </div>
+
+      <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 lg:px-16">
+        {/* Marquee */}
+        <div className="mb-16 md:mb-24 -mx-6 md:-mx-10 lg:-mx-16 overflow-hidden">
+          <div className="flex animate-marquee whitespace-nowrap">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <span
+                key={i}
+                className="font-display italic text-5xl md:text-7xl lg:text-8xl text-text-primary/90 tracking-tight shrink-0 pr-12"
               >
-                <path d="M 128 128 C 128 198.692 70.692 256 0 256 C 0 185.308 57.308 128 128 128 Z M 128 128 C 198.692 128 256 185.308 256 256 C 185.308 256 128 198.692 128 128 Z M 0 0 C 70.692 0 128 57.308 128 128 C 57.308 128 0 70.692 0 0 Z M 256 0 C 256 70.692 198.692 128 128 128 C 128 57.308 185.308 0 256 0 Z" />
-              </svg>
-              <span className="text-lg font-semibold text-white">blog</span>
-            </div>
-            <p className="mt-4 max-w-sm text-sm text-white/40">
-              用代码记录思考，用设计定义体验。
-            </p>
-          </div>
-
-          {/* 链接列 */}
-          <div>
-            <h4 className="text-sm font-semibold text-white">内容</h4>
-            <ul className="mt-4 space-y-2">
-              <li><a href="#blog" className="text-sm text-white/70 transition-colors hover:text-white">所有文章</a></li>
-              <li><a href="#about" className="text-sm text-white/70 transition-colors hover:text-white">关于我</a></li>
-              <li><a href="#subscribe" className="text-sm text-white/70 transition-colors hover:text-white">订阅</a></li>
-            </ul>
-          </div>
-
-          {/* 社交 */}
-          <div>
-            <h4 className="text-sm font-semibold text-white">社交</h4>
-            <ul className="mt-4 space-y-2">
-              <li><a href="#" className="text-sm text-white/70 transition-colors hover:text-white">GitHub</a></li>
-              <li><a href="#" className="text-sm text-white/70 transition-colors hover:text-white">Twitter</a></li>
-              <li><a href="#" className="text-sm text-white/70 transition-colors hover:text-white">Email</a></li>
-            </ul>
-          </div>
-
-          {/* RSS */}
-          <div>
-            <h4 className="text-sm font-semibold text-white">订阅</h4>
-            <ul className="mt-4 space-y-2">
-              <li><a href="#" className="text-sm text-white/70 transition-colors hover:text-white">RSS</a></li>
-              <li><a href="#" className="text-sm text-white/70 transition-colors hover:text-white">Sitemap</a></li>
-            </ul>
+                BUILDING THE FUTURE
+                <span className="text-stroke mx-8">•</span>
+              </span>
+            ))}
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/5 pt-8">
-          <p className="text-xs text-white/40">
-            © 2026 榛佑. All rights reserved.
-          </p>
+        {/* Email CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
+          className="flex flex-col items-center text-center mb-16 md:mb-20"
+        >
+          <h2 className="text-3xl md:text-5xl lg:text-6xl font-normal tracking-tight text-text-primary mb-8">
+            Have an idea? Let&apos;s <span className="font-display italic">talk</span>.
+          </h2>
+          <a
+            href="mailto:hello@zhengyou.studio"
+            className="group relative inline-flex items-center gap-3 text-lg md:text-xl text-text-primary rounded-full px-7 py-3.5 gradient-border-hover transition-colors hover:bg-stroke/30"
+          >
+            <span className="absolute inset-0 rounded-full bg-surface backdrop-blur-md" />
+            <span className="relative inline-flex items-center gap-3">
+              <Mail size={18} strokeWidth={2} />
+              hello@zhengyou.studio
+            </span>
+          </a>
+        </motion.div>
+
+        {/* Footer bar */}
+        <div className="border-t border-stroke/50 pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          {/* Left: socials + availability */}
+          <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+            <div className="flex items-center gap-2">
+              <span className="relative inline-flex w-2 h-2">
+                <span className="absolute inset-0 rounded-full bg-emerald-400 animate-pulse-dot" />
+                <span className="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping" />
+              </span>
+              <span className="text-xs text-muted">Available for projects</span>
+            </div>
+
+            <nav className="flex items-center gap-4">
+              {SOCIAL.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  className="text-xs text-muted hover:text-text-primary transition-colors"
+                >
+                  {s.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          {/* Right: copyright */}
+          <p className="text-xs text-muted">© 2026 榛佑. All rights reserved.</p>
         </div>
       </div>
     </footer>

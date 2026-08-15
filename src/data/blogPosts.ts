@@ -91,4 +91,30 @@ export const blogPosts: BlogPost[] = [
       '条件类型（Conditional Types）是最强大的类型工具之一。结合 infer 关键字，你可以从复杂类型中提取出你需要的部分，实现高度灵活的类型推导。',
     ],
   },
+  {
+    slug: 'thoughts-future-of-generative-art',
+    title: 'The Future of Generative Art in 2026',
+    excerpt: 'How AI-assisted creative tools are reshaping the boundaries of what a designer can produce alone.',
+    category: 'Thoughts',
+    date: '2026.02.13',
+    readTime: 6,
+    cover: 'https://images.unsplash.com/photo-1635776062127-d379bfcba9f8?w=800&q=80',
+    content: [
+      '生成式艺术不再是设计师的"辅助工具"，而是成为了新的创作伙伴。2026 年的关键变化是：设计师不再需要从零开始构思每一个细节，而是可以在更高的抽象层级上定义意图，让模型去探索具体的视觉实现。',
+      '但这并不意味设计师的角色被削弱——恰恰相反。判断力、审美筛选、跨媒介的迁移能力变得更加重要。当 100 个版本都能在一秒钟内生成时，选择哪个、为什么选择，才是真正的价值所在。',
+    ],
+  },
+  {
+    slug: 'thoughts-psychology-of-minimalist-motion',
+    title: 'The Psychology of Minimalist Motion',
+    excerpt: 'Why the smallest gestures often communicate the most — a study of restraint in interface animation.',
+    category: 'Thoughts',
+    date: '2026.02.03',
+    readTime: 6,
+    cover: 'https://images.unsplash.com/photo-1614851099175-e5b30eb6f696?w=800&q=80',
+    content: [
+      '极简动效的核心不是"少做"，而是"只做必要的"。每一个动画都应该回答一个问题：如果没有它，用户会困惑吗？如果答案是不会，那就把它删掉。',
+      '有趣的是，最成功的极简动效往往让人感觉不到动效的存在——它们与界面融为一体，成为视觉语言的一部分，而不是被刻意关注的"特效"。',
+    ],
+  },
 ]
