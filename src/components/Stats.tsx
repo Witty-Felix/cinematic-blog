@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 
 const STATS = [
-  { value: 20, suffix: '+', label: 'Years of\nExperience' },
-  { value: 95, suffix: '+', label: 'Projects\nCompleted' },
-  { value: 200, suffix: '%', label: 'Client\nSatisfaction' },
+  { value: 8, suffix: '+', label: 'Years of Experience' },
+  { value: 45, suffix: '+', label: 'Projects Shipped' },
+  { value: 128, suffix: '+', label: 'Articles Published' },
 ] as const
 
 function Counter({ target, suffix }: { target: number; suffix: string }) {
@@ -54,7 +54,7 @@ export function Stats() {
   return (
     <section className="bg-bg py-16 md:py-24">
       <div className="max-w-[1200px] mx-auto px-6 md:px-10 lg:px-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-16 text-center">
           {STATS.map((stat, i) => (
             <motion.div
               key={stat.label}
@@ -62,12 +62,12 @@ export function Stats() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-80px' }}
               transition={{ duration: 0.8, delay: i * 0.12, ease: [0.25, 0.1, 0.25, 1] }}
-              className="flex flex-col gap-4 border-t border-stroke pt-8"
+              className="flex flex-col gap-3"
             >
-              <span className="text-6xl md:text-7xl lg:text-[112px] leading-none">
+              <span className="text-5xl md:text-7xl leading-none">
                 <Counter target={stat.value} suffix={stat.suffix} />
               </span>
-              <p className="text-sm md:text-base text-muted whitespace-pre-line leading-snug">
+              <p className="text-xs sm:text-sm text-muted uppercase tracking-[0.2em]">
                 {stat.label}
               </p>
             </motion.div>

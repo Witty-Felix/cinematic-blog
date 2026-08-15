@@ -130,3 +130,10 @@
 .animate-pulse-dot {
   animation: pulse-dot 2s ease-in-out infinite;
 }
+
+/* Custom cursor: restore default cursor on touch devices */
+@media (pointer: coarse) {
+  .cursor-none {
+    cursor: auto !important;
+  }
+}

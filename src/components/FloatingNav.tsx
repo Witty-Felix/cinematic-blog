@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 
-const NAV_LINKS = ['Home', 'Work', 'Resume'] as const
+const NAV_LINKS = [
+  { label: 'Home', href: '#top' },
+  { label: 'Work', href: '#work' },
+  { label: 'Resume', href: '#stats' },
+] as const
 
 export function FloatingNav() {
   const [scrolled, setScrolled] = useState(false)
@@ -26,6 +30,8 @@ export function FloatingNav() {
         {/* Logo ring with "JA" / 首字母 */}
         <a
           href="#top"
+          data-cursor
+          data-cursor-text="HOME"
           className="relative w-9 h-9 rounded-full p-[2px] overflow-hidden group hover:scale-110 transition-transform"
           aria-label="Home"
         >
@@ -41,11 +47,13 @@ export function FloatingNav() {
         {/* Nav links */}
         {NAV_LINKS.map((link) => (
           <a
-            key={link}
-            href={`#${link.toLowerCase()}`}
+            key={link.label}
+            href={link.href}
+            data-cursor
+            data-cursor-text={link.label.toUpperCase()}
             className="text-xs sm:text-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-muted hover:text-text-primary hover:bg-stroke/50 transition-colors"
           >
-            {link}
+            {link.label}
           </a>
         ))}
 
@@ -55,6 +63,8 @@ export function FloatingNav() {
         {/* Say hi button with gradient border on hover */}
         <a
           href="#contact"
+          data-cursor
+          data-cursor-text="SEND"
           className="relative inline-flex items-center gap-1 text-xs sm:text-sm rounded-full px-3 sm:px-4 py-1.5 sm:py-2 text-muted hover:text-text-primary transition-colors group gradient-border-hover"
         >
           <span className="absolute inset-0 rounded-full bg-surface backdrop-blur-md" />

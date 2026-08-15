@@ -41,6 +41,8 @@ export function Journal() {
 
           <a
             href="#"
+            data-cursor
+            data-cursor-text="VIEW"
             className="inline-flex items-center gap-2 text-sm text-text-primary rounded-full border border-stroke px-5 py-2.5 gradient-border-hover transition-colors hover:bg-stroke/30 self-start md:self-auto"
           >
             View all
@@ -54,11 +56,13 @@ export function Journal() {
             <motion.a
               key={entry.slug}
               href="#"
+              data-cursor
+              data-cursor-text="READ"
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.6, delay: i * 0.06, ease: [0.25, 0.1, 0.25, 1] }}
-              className="group flex items-center gap-4 md:gap-6 p-3 md:p-4 bg-surface/30 hover:bg-surface border border-stroke rounded-[40px] sm:rounded-full transition-colors"
+              className="group flex items-center gap-4 md:gap-6 p-3 md:p-4 bg-surface/30 hover:bg-surface border border-stroke rounded-[40px] sm:rounded-full transition-colors duration-300"
             >
               {/* Circular thumbnail */}
               <div className="relative w-14 h-14 md:w-16 md:h-16 shrink-0 overflow-hidden rounded-full border border-stroke/50">
@@ -83,11 +87,12 @@ export function Journal() {
               </div>
 
               {/* Circular arrow button */}
-              <span className="relative w-10 h-10 md:w-11 md:h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-surface border border-stroke group-hover:bg-bg group-hover:border-accent/50 transition-all overflow-hidden">
+              <span className="relative w-10 h-10 md:w-11 md:h-11 shrink-0 inline-flex items-center justify-center rounded-full bg-surface border border-stroke group-hover:bg-bg group-hover:border-accent/50 transition-all duration-300 overflow-hidden">
+                <span className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 accent-gradient transition-opacity duration-300" />
                 <ArrowUpLeft
                   size={16}
                   strokeWidth={2}
-                  className="text-muted group-hover:text-text-primary transition-all duration-300 group-hover:-translate-x-0.5 group-hover:translate-y-0.5 group-hover:rotate-[-30deg]"
+                  className="relative z-10 text-muted group-hover:text-text-primary transition-all duration-300 group-hover:-translate-x-0.5 group-hover:translate-y-0.5 group-hover:rotate-[-30deg]"
                 />
               </span>
             </motion.a>

@@ -74,8 +74,11 @@ export function FeaturedWork() {
         {/* Bento grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6">
           {FEATURED.map((post, i) => (
-            <motion.article
+            <motion.a
               key={post.slug}
+              href="#"
+              data-cursor
+              data-cursor-text="VIEW"
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-80px' }}
@@ -90,7 +93,7 @@ export function FeaturedWork() {
                 loading="lazy"
               />
 
-              {/* Dot grid overlay (matches reference) */}
+              {/* Halftone dot grid overlay (matches reference) */}
               <div
                 aria-hidden
                 className="absolute inset-0 dot-grid-overlay pointer-events-none"
@@ -120,7 +123,7 @@ export function FeaturedWork() {
                   </span>
                 </div>
               </div>
-            </motion.article>
+            </motion.a>
           ))}
         </div>
       </div>

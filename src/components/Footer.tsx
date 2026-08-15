@@ -1,6 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
 import { Mail } from 'lucide-react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const SOCIAL = [
   { label: 'Twitter', href: '#' },
@@ -15,7 +19,6 @@ const HLS_SOURCE =
 
 function HlsBackground({ flipped = false }: { flipped?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     const video = videoRef.current
@@ -30,7 +33,6 @@ function HlsBackground({ flipped = false }: { flipped?: boolean }) {
         video!.src = HLS_SOURCE
         try {
           await video!.play()
-          if (!cancelled) setLoaded(true)
         } catch {/* fallback to gradient */}
         return
       }
@@ -44,14 +46,10 @@ function HlsBackground({ flipped = false }: { flipped?: boolean }) {
           hls.attachMedia(video!)
           hls.on(Hls.Events.MANIFEST_PARSED, () => {
             video!.play().catch(() => {/* autoplay blocked; fallback still shows */})
-            setLoaded(true)
-          })
-          hls.on(Hls.Events.ERROR, (_e, data) => {
-            if (data.fatal) setLoaded(false)
           })
         }
       } catch {
-        setLoaded(false)
+        // fallback to gradient
       }
     }
 
@@ -81,9 +79,51 @@ function HlsBackground({ flipped = false }: { flipped?: boolean }) {
         autoPlay
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
           flipped ? 'scale-y-[-1]' : ''
-        } ${loaded ? 'opacity-60' : 'opacity-0'}`}
+        } opacity-60`}
       />
     </>
+  )
+}
+
+function Marquee() {
+  const trackRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion) return
+
+    const tween = gsap.to(track, {
+      xPercent: -50,
+      duration: 40,
+      ease: 'none',
+      repeat: -1,
+    })
+
+    return () => {
+      tween.kill()
+    }
+  }, [])
+
+  const items = Array.from({ length: 10 }).map((_, i) => (
+    <span
+      key={i}
+      className="font-display italic text-5xl md:text-7xl lg:text-8xl text-text-primary/90 tracking-tight shrink-0 pr-12"
+    >
+      BUILDING THE FUTURE
+      <span className="text-stroke mx-8">•</span>
+    </span>
+  ))
+
+  return (
+    <div className="overflow-hidden">
+      <div ref={trackRef} className="flex whitespace-nowrap w-max">
+        {items}
+        {items}
+      </div>
+    </div>
   )
 }
 
@@ -98,18 +138,8 @@ export function Footer() {
 
       <div className="relative z-10 max-w-[1200px] mx-auto px-6 md:px-10 lg:px-16">
         {/* Marquee */}
-        <div className="mb-16 md:mb-24 -mx-6 md:-mx-10 lg:-mx-16 overflow-hidden">
-          <div className="flex animate-marquee whitespace-nowrap">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <span
-                key={i}
-                className="font-display italic text-5xl md:text-7xl lg:text-8xl text-text-primary/90 tracking-tight shrink-0 pr-12"
-              >
-                BUILDING THE FUTURE
-                <span className="text-stroke mx-8">•</span>
-              </span>
-            ))}
-          </div>
+        <div className="mb-16 md:mb-24 -mx-6 md:-mx-10 lg:-mx-16">
+          <Marquee />
         </div>
 
         {/* Email CTA */}
@@ -120,12 +150,14 @@ export function Footer() {
           transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
           className="flex flex-col items-center text-center mb-16 md:mb-20"
         >
-          <h2 className="text-3xl md:text-5xl lg:text-6xl font-normal tracking-tight text-text-primary mb-8">
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-display italic tracking-tight text-text-primary mb-8">
             Have an idea? Let&apos;s <span className="font-display italic">talk</span>.
           </h2>
           <a
             href="mailto:hello@zhengyou.studio"
-            className="group relative inline-flex items-center gap-3 text-lg md:text-xl text-text-primary rounded-full px-7 py-3.5 gradient-border-hover transition-colors hover:bg-stroke/30"
+            data-cursor
+            data-cursor-text="SEND"
+            className="group relative inline-flex items-center gap-3 text-lg md:text-xl text-text-primary rounded-full px-8 py-4 gradient-border-hover transition-colors hover:bg-stroke/30"
           >
             <span className="absolute inset-0 rounded-full bg-surface backdrop-blur-md" />
             <span className="relative inline-flex items-center gap-3">
@@ -152,6 +184,8 @@ export function Footer() {
                 <a
                   key={s.label}
                   href={s.href}
+                  data-cursor
+                  data-cursor-text="OPEN"
                   className="text-xs text-muted hover:text-text-primary transition-colors"
                 >
                   {s.label}
