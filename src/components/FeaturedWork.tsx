@@ -64,6 +64,8 @@ export function FeaturedWork() {
 
           <a
             href="#journal"
+            data-cursor
+            data-cursor-text="VIEW"
             className="hidden md:inline-flex items-center gap-2 text-sm text-text-primary rounded-full border border-stroke px-5 py-2.5 gradient-border-hover transition-colors hover:bg-stroke/30"
           >
             View all work

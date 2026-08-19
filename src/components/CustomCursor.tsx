@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion, useMotionValue, useSpring } from 'motion/react'
+import { motion, useMotionValue } from 'motion/react'
 
 export function CustomCursor() {
   const [isHovering, setIsHovering] = useState(false)
@@ -7,12 +7,9 @@ export function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false)
   const [isTouchDevice, setIsTouchDevice] = useState(false)
 
+  // Direct motion values — no spring — for zero-lag tracking
   const cursorX = useMotionValue(-100)
   const cursorY = useMotionValue(-100)
-
-  const springConfig = { damping: 25, stiffness: 400 }
-  const cursorXSpring = useSpring(cursorX, springConfig)
-  const cursorYSpring = useSpring(cursorY, springConfig)
 
   useEffect(() => {
     const isTouch = window.matchMedia('(pointer: coarse)').matches
@@ -36,7 +33,9 @@ export function CustomCursor() {
       setIsHovering(true)
     }
 
-    const handleHoverEnd = () => {
+    const handleHoverEnd = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement).closest('[data-cursor]') as HTMLElement | null
+      if (target) return // still inside a data-cursor element
       setIsHovering(false)
       setCursorText('VIEW')
     }
@@ -62,30 +61,31 @@ export function CustomCursor() {
     <motion.div
       className="fixed top-0 left-0 pointer-events-none z-[9999] mix-blend-difference"
       style={{
-        x: cursorXSpring,
-        y: cursorYSpring,
+        x: cursorX,
+        y: cursorY,
       }}
     >
       <motion.div
         className="relative -translate-x-1/2 -translate-y-1/2 rounded-full bg-white flex items-center justify-center"
         animate={{
-          width: isHovering ? 80 : 12,
-          height: isHovering ? 80 : 12,
+          width: isHovering ? 88 : 8,
+          height: isHovering ? 88 : 8,
           opacity: isVisible ? 1 : 0,
         }}
         transition={{
           type: 'spring',
-          damping: 20,
-          stiffness: 300,
+          damping: 22,
+          stiffness: 380,
+          mass: 0.6,
         }}
       >
         <motion.span
-          className="text-[10px] font-medium tracking-widest text-black uppercase"
+          className="absolute text-[11px] font-semibold tracking-[0.18em] text-black uppercase whitespace-nowrap"
           animate={{
             opacity: isHovering ? 1 : 0,
-            scale: isHovering ? 1 : 0.5,
+            scale: isHovering ? 1 : 0.4,
           }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.18 }}
         >
           {cursorText}
         </motion.span>

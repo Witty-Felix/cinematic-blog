@@ -108,15 +108,6 @@ export function Explorations() {
 
     const triggers: ScrollTrigger[] = []
 
-    const pinTrigger = ScrollTrigger.create({
-      trigger: content,
-      start: 'top top',
-      end: 'bottom bottom',
-      pin: true,
-      pinSpacing: false,
-    })
-    triggers.push(pinTrigger)
-
     const leftTween = gsap.to(leftCol, {
       yPercent: -15,
       ease: 'none',
@@ -154,10 +145,10 @@ export function Explorations() {
     >
       <Lightbox item={lightboxItem} onClose={() => setLightboxItem(null)} />
 
-      {/* Sticky center title layer (matches reference) */}
+      {/* Sticky center title layer — stays pinned in viewport center for the entire 3-section scroll */}
       <div
         ref={contentRef}
-        className="h-screen w-full flex items-center justify-center z-10 pointer-events-none"
+        className="sticky top-0 h-screen w-full flex items-center justify-center z-30 pointer-events-none"
       >
         <div className="text-center max-w-2xl px-6 pointer-events-auto">
           <motion.div

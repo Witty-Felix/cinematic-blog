@@ -9,7 +9,7 @@ import { CustomCursor } from './components/CustomCursor'
 
 function App() {
   return (
-    <div id="top" className="bg-bg text-text-primary font-body overflow-x-hidden cursor-none">
+    <div id="top" className="bg-bg text-text-primary font-body overflow-x-hidden">
       {/* Custom cursor — desktop only */}
       <CustomCursor />
 
